@@ -153,14 +153,14 @@ public class ModChallenges {
 		if (!isRegularEnemy(ch)) return 1f;
 		float factor = 1f;
 		if (Dungeon.isChallenged(Challenges.RABBLE))        factor *= 0.5f;
-		if (Dungeon.isChallenged(Challenges.ELITE_FORCES))  factor *= 2.3f;
+		if (Dungeon.isChallenged(Challenges.ELITE_FORCES))  factor *= 2f;
 		return factor;
 	}
 
 	//multiplier to the number of regular enemies on a floor
 	public static float mobCountFactor(){
 		float factor = 1f;
-		if (Dungeon.isChallenged(Challenges.RABBLE))        factor *= 2f;
+		if (Dungeon.isChallenged(Challenges.RABBLE))        factor *= 3f;
 		if (Dungeon.isChallenged(Challenges.ELITE_FORCES))  factor *= 0.5f;
 		return factor;
 	}
@@ -171,11 +171,13 @@ public class ModChallenges {
 		return Math.max(1, Math.round(count * factor));
 	}
 
-	//multiplier to enemy spawning frequency
+	//multiplier to enemy spawning frequency (the spawn interval is divided by this)
 	public static float spawnRateFactor(){
 		float factor = 1f;
-		if (Dungeon.isChallenged(Challenges.RABBLE))        factor *= 1.5f;
-		if (Dungeon.isChallenged(Challenges.ELITE_FORCES))  factor *= 0.5f;
+		//rabble: spawn interval -50%
+		if (Dungeon.isChallenged(Challenges.RABBLE))        factor *= 2f;
+		//elite forces: spawn interval +50%
+		if (Dungeon.isChallenged(Challenges.ELITE_FORCES))  factor /= 1.5f;
 		return factor;
 	}
 
