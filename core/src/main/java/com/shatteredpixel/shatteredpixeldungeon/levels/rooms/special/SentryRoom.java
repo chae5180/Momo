@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special;
 
+import com.shatteredpixel.shatteredpixeldungeon.ModIntuition;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -197,6 +198,7 @@ public class SentryRoom extends SpecialRoom {
 		}
 		prize.cursed = false;
 		prize.cursedKnown = true;
+		prize.modOrigin = ModIntuition.BONUS_THIRD;
 
 		//33% chance for an extra update.
 		if (Random.Int(3) == 0){

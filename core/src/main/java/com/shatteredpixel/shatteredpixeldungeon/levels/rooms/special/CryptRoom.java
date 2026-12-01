@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special;
 
+import com.shatteredpixel.shatteredpixeldungeon.ModIntuition;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
@@ -92,6 +93,7 @@ public class CryptRoom extends SpecialRoom {
 			}
 		}
 		prize.cursed = prize.cursedKnown = true;
+		prize.modOrigin = ModIntuition.BONUS_IF_UNCURSED;
 		
 		return prize;
 	}

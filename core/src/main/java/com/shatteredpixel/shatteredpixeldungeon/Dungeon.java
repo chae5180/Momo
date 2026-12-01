@@ -938,7 +938,9 @@ public class Dungeon {
 		//improved explore challenge: the hero's cell counts as examined, unless they're flying over it
 		if (isChallenged(Challenges.IMPROVED_EXPLORE)){
 			if (!hero.flying) ModChallenges.markExamined(hero.pos);
-			GameScene.updateExploreMarkers(l, t, r, b);
+			//markers depend on neighbouring tiles, so refresh one extra tile around the observed area
+			GameScene.updateExploreMarkers(Math.max(0, l-1), Math.max(0, t-1),
+					Math.min(level.width()-1, r+1), Math.min(level.height()-1, b+1));
 		}
 
 		//always visit adjacent tiles, even if they aren't seen

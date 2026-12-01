@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.ModIntuition;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -68,6 +69,7 @@ public class TormentedSpirit extends Wraith {
 		}
 		prize.cursed = false;
 		prize.cursedKnown = true;
+		prize.modOrigin = ModIntuition.BONUS_HALF_IF_ZERO;
 
 		if (prize.level() == 0 && Random.Int(2) == 0){
 			prize.upgrade();

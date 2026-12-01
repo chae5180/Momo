@@ -205,6 +205,12 @@ public class Item implements Bundlable {
 	
 	public boolean collect( Bag container ) {
 
+		//improved intuition challenge: remember the level the item had when first obtained,
+		//so upgrades applied by the player afterwards can be accounted for
+		if (modGenLevel == Integer.MIN_VALUE){
+			modGenLevel = level();
+		}
+
 		if (quantity <= 0){
 			return true;
 		}
@@ -582,6 +588,12 @@ public class Item implements Bundlable {
 	private static final String LEVEL_KNOWN		= "levelKnown";
 	private static final String CURSED			= "cursed";
 	private static final String CURSED_KNOWN	= "cursedKnown";
+	private static final String MOD_ORIGIN		= "mod_origin";
+	private static final String MOD_GEN_LEVEL	= "mod_gen_level";
+
+	//improved intuition challenge: where this item was generated (see ModIntuition), and its level when first obtained
+	public int modOrigin = 0;
+	public int modGenLevel = Integer.MIN_VALUE;
 	private static final String QUICKSLOT		= "quickslotpos";
 	private static final String KEPT_LOST       = "kept_lost";
 	private static final String CUSTOM_NOTE_ID = "custom_note_id";
@@ -593,6 +605,8 @@ public class Item implements Bundlable {
 		bundle.put( LEVEL_KNOWN, levelKnown );
 		bundle.put( CURSED, cursed );
 		bundle.put( CURSED_KNOWN, cursedKnown );
+		bundle.put( MOD_ORIGIN, modOrigin );
+		bundle.put( MOD_GEN_LEVEL, modGenLevel );
 		if (Dungeon.quickslot.contains(this)) {
 			bundle.put( QUICKSLOT, Dungeon.quickslot.getSlot(this) );
 		}
@@ -605,6 +619,8 @@ public class Item implements Bundlable {
 		quantity	= bundle.getInt( QUANTITY );
 		levelKnown	= bundle.getBoolean( LEVEL_KNOWN );
 		cursedKnown	= bundle.getBoolean( CURSED_KNOWN );
+		modOrigin = bundle.getInt( MOD_ORIGIN );
+		modGenLevel = bundle.contains( MOD_GEN_LEVEL ) ? bundle.getInt( MOD_GEN_LEVEL ) : Integer.MIN_VALUE;
 		
 		int level = bundle.getInt( LEVEL );
 		if (level > 0) {

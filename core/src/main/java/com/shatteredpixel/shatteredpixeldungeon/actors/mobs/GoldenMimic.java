@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.ModIntuition;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -94,6 +95,7 @@ public class GoldenMimic extends Mimic {
 			if (i instanceof EquipableItem || i instanceof Wand){
 				i.cursed = false;
 				i.cursedKnown = true;
+				i.modOrigin = ModIntuition.BONUS_HALF_IF_ZERO;
 				if (i instanceof Weapon && ((Weapon) i).hasCurseEnchant()){
 					((Weapon) i).enchant(null);
 				}

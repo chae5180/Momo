@@ -40,6 +40,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTileSheet;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.ExploreMarkersTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Food;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Pasty;
@@ -186,7 +187,7 @@ public class ModChallenges {
 		RARE_ENEMIES.add(TormentedSpirit.class);
 	}
 
-	public static final int RARE_AURA_COLOR = 0xFFDD33;
+	public static final int RARE_AURA_COLOR = 0xFFFFFF;
 
 	public static boolean isRareEnemy( Char ch ){
 		return ch != null && RARE_ENEMIES.contains(ch.getClass());
@@ -234,8 +235,35 @@ public class ModChallenges {
 		boolean isWall = terr == Terrain.WALL || terr == Terrain.SECRET_DOOR;
 		boolean isFloor = terr == Terrain.EMPTY || terr == Terrain.SECRET_TRAP;
 		if (walls ? !isWall : !isFloor) return -1;
+		if (walls && !couldBeSecretDoor(level, cell)) return -1;
 
 		return Dungeon.depth > 20 ? ExploreMarkersTilemap.BLUE_CROSS : ExploreMarkersTilemap.RED_CROSS;
+	}
+
+	//whether, from what the player can see, a wall could be hiding a secret door.
+	//A door connects two sides of a wall, so the wall needs a known open tile on one side,
+	//and on the opposite side either an unexplored tile or another open tile.
+	//Only uses information that is visible to the player (secret doors and traps look like walls and floors)
+	private static boolean couldBeSecretDoor( Level level, int cell ){
+		int w = level.width();
+		int x = cell % w, y = cell / w;
+		if (x <= 0 || y <= 0 || x >= w-1 || y >= level.height()-1) return false;
+
+		int[][] dirs = new int[][]{{1,0},{-1,0},{0,1},{0,-1}};
+		for (int[] d : dirs){
+			int ox = x - d[0], oy = y - d[1]; //the known open side
+			int fx = x + d[0], fy = y + d[1]; //the far side
+			int open = ox + oy*w;
+			if (!(level.visited[open] || level.mapped[open])) continue;
+			if (DungeonTileSheet.wallStitcheable(level.map[open])) continue;
+
+			//the far side can't be the edge of the map, which is always solid
+			if (fx <= 0 || fy <= 0 || fx >= w-1 || fy >= level.height()-1) continue;
+			int far = fx + fy*w;
+			if (!(level.visited[far] || level.mapped[far])) return true;
+			if (!DungeonTileSheet.wallStitcheable(level.map[far])) return true;
+		}
+		return false;
 	}
 
 	public static void markExamined( int cell ){

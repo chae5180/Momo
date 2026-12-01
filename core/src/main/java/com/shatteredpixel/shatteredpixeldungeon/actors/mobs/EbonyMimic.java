@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.ModIntuition;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -105,6 +106,7 @@ public class EbonyMimic extends Mimic {
 			if (i instanceof EquipableItem || i instanceof Wand){
 				i.cursed = false;
 				i.cursedKnown = true;
+				i.modOrigin = ModIntuition.BONUS_MIN_ONE;
 				if (i instanceof Weapon && ((Weapon) i).hasCurseEnchant()){
 					((Weapon) i).enchant(null);
 				}

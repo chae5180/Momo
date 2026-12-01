@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special;
 
+import com.shatteredpixel.shatteredpixeldungeon.ModIntuition;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
@@ -102,6 +103,7 @@ public class SacrificeRoom extends SpecialRoom {
 			}
 		}
 		prize.cursed = prize.cursedKnown = true;
+		prize.modOrigin = ModIntuition.BONUS_IF_UNCURSED;
 
 		return prize;
 	}
