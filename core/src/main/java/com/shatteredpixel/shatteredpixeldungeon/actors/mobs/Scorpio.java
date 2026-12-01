@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.ModIntuition;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
@@ -111,7 +112,7 @@ public class Scorpio extends Mob {
 			loot = (Class<? extends Potion>) Random.oneOf(Generator.Category.POTION.classes);
 		} while (loot == PotionOfHealing.class || loot == PotionOfStrength.class);
 
-		return Reflection.newInstance(loot);
+		return ModIntuition.setOrigin(Reflection.newInstance(loot), ModIntuition.NOT_STR_UPG);
 	}
 	
 }

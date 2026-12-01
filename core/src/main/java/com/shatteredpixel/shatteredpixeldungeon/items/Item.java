@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items;
 
+import com.shatteredpixel.shatteredpixeldungeon.ModIntuition;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -199,6 +200,7 @@ public class Item implements Bundlable {
 		if (isSimilar( other )){
 			quantity += other.quantity;
 			other.quantity = 0;
+			ModIntuition.onMerge(this, other);
 		}
 		return this;
 	}
@@ -210,6 +212,7 @@ public class Item implements Bundlable {
 		if (modGenLevel == Integer.MIN_VALUE){
 			modGenLevel = level();
 		}
+		ModIntuition.onCollect(this);
 
 		if (quantity <= 0){
 			return true;
@@ -590,10 +593,13 @@ public class Item implements Bundlable {
 	private static final String CURSED_KNOWN	= "cursedKnown";
 	private static final String MOD_ORIGIN		= "mod_origin";
 	private static final String MOD_GEN_LEVEL	= "mod_gen_level";
+	private static final String MOD_NOTE		= "mod_note";
 
 	//improved intuition challenge: where this item was generated (see ModIntuition), and its level when first obtained
 	public int modOrigin = 0;
 	public int modGenLevel = Integer.MIN_VALUE;
+	//improved intuition challenge: potion types that this item could be, from special rooms on the floor it was found
+	public String modNote = "";
 	private static final String QUICKSLOT		= "quickslotpos";
 	private static final String KEPT_LOST       = "kept_lost";
 	private static final String CUSTOM_NOTE_ID = "custom_note_id";
@@ -607,6 +613,7 @@ public class Item implements Bundlable {
 		bundle.put( CURSED_KNOWN, cursedKnown );
 		bundle.put( MOD_ORIGIN, modOrigin );
 		bundle.put( MOD_GEN_LEVEL, modGenLevel );
+		bundle.put( MOD_NOTE, modNote );
 		if (Dungeon.quickslot.contains(this)) {
 			bundle.put( QUICKSLOT, Dungeon.quickslot.getSlot(this) );
 		}
@@ -621,6 +628,7 @@ public class Item implements Bundlable {
 		cursedKnown	= bundle.getBoolean( CURSED_KNOWN );
 		modOrigin = bundle.getInt( MOD_ORIGIN );
 		modGenLevel = bundle.contains( MOD_GEN_LEVEL ) ? bundle.getInt( MOD_GEN_LEVEL ) : Integer.MIN_VALUE;
+		modNote = bundle.contains( MOD_NOTE ) ? bundle.getString( MOD_NOTE ) : "";
 		
 		int level = bundle.getInt( LEVEL );
 		if (level > 0) {

@@ -22,6 +22,20 @@
 package com.shatteredpixel.shatteredpixeldungeon;
 
 import com.shatteredpixel.shatteredpixeldungeon.items.EquipableItem;
+import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
+import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfStrength;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.exotic.ExoticPotion;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.Scroll;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfUpgrade;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ExoticScroll;
+import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
+import com.watabou.utils.Bundle;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.Artifact;
@@ -45,6 +59,103 @@ public class ModIntuition {
 	public static final int BONUS_IF_UNCURSED   = 4; //sacrifice/crypt prizes, extra upgrade if the item wasn't cursed already
 	public static final int BONUS_HALF_IF_ZERO  = 5; //50% chance of +1 if the item was +0
 	public static final int BONUS_MIN_ONE       = 6; //always +1 if the item was +0
+	public static final int NOT_STR_UPG         = 7; //potion/scroll which can't be strength/upgrade (generated randomly)
+	public static final int MOB_DROP_KNOWN      = 8; //potion/scroll dropped by an enemy that always drops that type
+
+	// ***** run state for potions/scrolls *****
+
+	//types proven to not be strength/upgrade, and types revealed by enemy drops. Saved with the run
+	private static final HashSet<Class<?>> notStrUpgTypes = new HashSet<>();
+	private static final HashSet<Class<?>> dropRevealedTypes = new HashSet<>();
+
+	public static void reset(){
+		notStrUpgTypes.clear();
+		dropRevealedTypes.clear();
+	}
+
+	private static final String NOT_STR_TYPES   = "mod_not_str_types";
+	private static final String DROP_TYPES      = "mod_drop_types";
+
+	public static void storeInBundle( Bundle bundle ){
+		bundle.put( NOT_STR_TYPES, notStrUpgTypes.toArray(new Class[0]) );
+		bundle.put( DROP_TYPES, dropRevealedTypes.toArray(new Class[0]) );
+	}
+
+	public static void restoreFromBundle( Bundle bundle ){
+		reset();
+		if (bundle.contains(NOT_STR_TYPES)){
+			for (Class<?> c : bundle.getClassArray(NOT_STR_TYPES)) if (c != null) notStrUpgTypes.add(c);
+		}
+		if (bundle.contains(DROP_TYPES)){
+			for (Class<?> c : bundle.getClassArray(DROP_TYPES)) if (c != null) dropRevealedTypes.add(c);
+		}
+	}
+
+	private static boolean isConsumable( Item item ){
+		return item instanceof Potion || item instanceof Scroll;
+	}
+
+	private static boolean isStrOrUpg( Item item ){
+		return item instanceof PotionOfStrength || item instanceof ScrollOfUpgrade;
+	}
+
+	//called for every item made from a generator category. Those potions/scrolls are never strength/upgrade
+	public static Item onGenerated( Item item ){
+		if (isConsumable(item) && !isStrOrUpg(item) && item.modOrigin == NONE){
+			item.modOrigin = NOT_STR_UPG;
+		}
+		return item;
+	}
+
+	//called when an enemy drops its fixed loot type
+	public static Item onSpecificMobDrop( Item item, Class<?> lootClass ){
+		if (isConsumable(item) && (Potion.class.isAssignableFrom(lootClass) || Scroll.class.isAssignableFrom(lootClass))){
+			item.modOrigin = MOB_DROP_KNOWN;
+		}
+		return item;
+	}
+
+	//certifications describe the item's type, so the hero learns them for the whole type when picking it up
+	public static void onCollect( Item item ){
+		if (!isConsumable(item)) return;
+		if (item.modOrigin == NOT_STR_UPG) notStrUpgTypes.add(item.getClass());
+		if (item.modOrigin == MOB_DROP_KNOWN) dropRevealedTypes.add(item.getClass());
+	}
+
+	public static void onMerge( Item into, Item other ){
+		if (!isConsumable(into)) return;
+		if (other.modOrigin == MOB_DROP_KNOWN || (other.modOrigin == NOT_STR_UPG && into.modOrigin == NONE)){
+			into.modOrigin = other.modOrigin;
+		}
+		if (other.modNote != null && !other.modNote.isEmpty()){
+			LinkedHashSet<String> notes = new LinkedHashSet<>();
+			if (into.modNote != null && !into.modNote.isEmpty()) notes.addAll(Arrays.asList(into.modNote.split(",")));
+			notes.addAll(Arrays.asList(other.modNote.split(",")));
+			into.modNote = String.join(",", notes);
+		}
+	}
+
+	//special rooms add the potion needed to solve them to the floor's items
+	public static void onItemToSpawn( Level level, Item item ){
+		if (item instanceof Potion && !(item instanceof PotionOfStrength) && !(item instanceof ExoticPotion)){
+			level.modRoomPotions.add(item.getClass());
+		}
+	}
+
+	//potions found on a floor with room potions could be one of them
+	public static void tagRoomPotions( Level level ){
+		if (level.modRoomPotions.isEmpty()) return;
+		ArrayList<String> names = new ArrayList<>();
+		for (Class<?> c : level.modRoomPotions) names.add(c.getName());
+		String note = String.join(",", names);
+		for (Heap heap : level.heaps.valueList()){
+			for (Item i : heap.items){
+				if (i instanceof Potion && !(i instanceof ExoticPotion)){
+					i.modNote = note;
+				}
+			}
+		}
+	}
 
 	public static boolean active(){
 		return Dungeon.isChallenged(Challenges.IMPROVED_INTUITION);
@@ -148,8 +259,80 @@ public class ModIntuition {
 		return Messages.get(ModIntuition.class, key, args);
 	}
 
+	private static String typeName( Class<?> cls ){
+		return Messages.titleCase(Messages.get(cls, "name"));
+	}
+
+	//possible types of an unidentified potion/scroll, weighted by how often each type is generated
+	private static String consumableInfo( Item item ){
+		if (item.isIdentified()) return "";
+		boolean potion = item instanceof Potion;
+		boolean exotic = item instanceof ExoticPotion || item instanceof ExoticScroll;
+		StringBuilder sb = new StringBuilder();
+
+		//enemy drop: the type is known
+		if (item.modOrigin == MOB_DROP_KNOWN || dropRevealedTypes.contains(item.getClass())){
+			sb.append("\n\n").append(get("drop_known", typeName(item.getClass())));
+			return sb.toString();
+		}
+
+		if (item.modOrigin == NOT_STR_UPG || notStrUpgTypes.contains(item.getClass())){
+			sb.append("\n\n").append(get(potion ? "not_strength" : "not_upgrade"));
+		}
+
+		HashSet<Class<?>> known = new HashSet<>(potion ? Potion.getKnown() : Scroll.getKnown());
+
+		//possible special room potions
+		if (potion && item.modNote != null && !item.modNote.isEmpty()){
+			ArrayList<String> roomTypes = new ArrayList<>();
+			for (String n : item.modNote.split(",")){
+				try {
+					Class<?> c = Class.forName(n);
+					if (!known.contains(c) && !dropRevealedTypes.contains(c)){
+						roomTypes.add(typeName(c));
+					}
+				} catch (ClassNotFoundException e){
+					//ignore
+				}
+			}
+			if (!roomTypes.isEmpty()){
+				sb.append("\n\n").append(get("room_potion", String.join(", ", roomTypes)));
+			}
+		}
+
+		if (!exotic){
+			Generator.Category cat = potion ? Generator.Category.POTION : Generator.Category.SCROLL;
+			ArrayList<Class<?>> types = new ArrayList<>();
+			ArrayList<Float> weights = new ArrayList<>();
+			float total = 0;
+			for (int i = 0; i < cat.classes.length; i++){
+				Class<?> c = cat.classes[i];
+				if (c == PotionOfStrength.class || c == ScrollOfUpgrade.class) continue;
+				if (known.contains(c) || dropRevealedTypes.contains(c)) continue;
+				float w = cat.defaultProbs[i] + (cat.defaultProbs2 != null ? cat.defaultProbs2[i] : 0);
+				if (w <= 0) continue;
+				types.add(c);
+				weights.add(w);
+				total += w;
+			}
+			if (total > 0){
+				sb.append("\n\n").append(get(potion ? "potion_odds" : "scroll_odds"));
+				//most likely first
+				ArrayList<Integer> order = new ArrayList<>();
+				for (int i = 0; i < types.size(); i++) order.add(i);
+				final ArrayList<Float> fw = weights;
+				order.sort((a, b) -> Float.compare(fw.get(b), fw.get(a)));
+				for (int i : order){
+					sb.append("\n- ").append(typeName(types.get(i))).append(": ").append(pct(weights.get(i)/total));
+				}
+			}
+		}
+		return sb.toString();
+	}
+
 	public static String info( Item item ){
 		if (!active() || item == null) return "";
+		if (isConsumable(item)) return consumableInfo(item);
 		if (!(item instanceof EquipableItem || item instanceof Wand)) return "";
 
 		StringBuilder sb = new StringBuilder();

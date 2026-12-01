@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.ModIntuition;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
@@ -1207,15 +1208,17 @@ public abstract class Mob extends Char {
 
 			if (ExoticPotion.regToExo.containsKey(loot)){
 				if (Random.Float() < ExoticCrystals.consumableExoticChance()){
-					return Generator.random(ExoticPotion.regToExo.get(loot));
+					return ModIntuition.onSpecificMobDrop(Generator.random(ExoticPotion.regToExo.get(loot)), (Class<?>) loot);
 				}
 			} else if (ExoticScroll.regToExo.containsKey(loot)){
 				if (Random.Float() < ExoticCrystals.consumableExoticChance()){
-					return Generator.random(ExoticScroll.regToExo.get(loot));
+					return ModIntuition.onSpecificMobDrop(Generator.random(ExoticScroll.regToExo.get(loot)), (Class<?>) loot);
 				}
 			}
 
 			item = Generator.random( (Class<? extends Item>)loot );
+			//improved intuition challenge: this enemy always drops this type
+			ModIntuition.onSpecificMobDrop(item, (Class<?>) loot);
 
 		} else {
 

@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels;
 
+import com.shatteredpixel.shatteredpixeldungeon.ModIntuition;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -335,6 +336,7 @@ public abstract class Level implements Bundlable {
 		
 		createMobs();
 		createItems();
+		ModIntuition.tagRoomPotions( this );
 
 		Random.popGenerator();
 	}
@@ -844,8 +846,12 @@ public abstract class Level implements Bundlable {
 	public void addItemToSpawn( Item item ) {
 		if (item != null) {
 			itemsToSpawn.add( item );
+			ModIntuition.onItemToSpawn( this, item );
 		}
 	}
+
+	//improved intuition challenge: potion types guaranteed by special rooms on this floor
+	public java.util.LinkedHashSet<Class<?>> modRoomPotions = new java.util.LinkedHashSet<>();
 
 	public Item findPrizeItem(){ return findPrizeItem(null); }
 
