@@ -21,7 +21,6 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
-import com.shatteredpixel.shatteredpixeldungeon.ModIntuition;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -184,7 +183,7 @@ public class Succubus extends Mob {
 			loot = (Class<? extends Scroll>) Random.oneOf(Generator.Category.SCROLL.classes);
 		} while (loot == ScrollOfIdentify.class || loot == ScrollOfUpgrade.class);
 
-		return ModIntuition.setOrigin(Reflection.newInstance(loot), ModIntuition.NOT_STR_UPG);
+		return Reflection.newInstance(loot);
 	}
 
 	{

@@ -25,12 +25,17 @@ import com.shatteredpixel.shatteredpixeldungeon.items.EquipableItem;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfStrength;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.exotic.ExoticPotion;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.Scroll;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfMagicMapping;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRemoveCurse;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfUpgrade;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ExoticScroll;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
+import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.secret.SecretLaboratoryRoom;
+import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.secret.SecretLibraryRoom;
 import com.watabou.utils.Bundle;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -59,33 +64,32 @@ public class ModIntuition {
 	public static final int BONUS_IF_UNCURSED   = 4; //sacrifice/crypt prizes, extra upgrade if the item wasn't cursed already
 	public static final int BONUS_HALF_IF_ZERO  = 5; //50% chance of +1 if the item was +0
 	public static final int BONUS_MIN_ONE       = 6; //always +1 if the item was +0
-	public static final int NOT_STR_UPG         = 7; //potion/scroll which can't be strength/upgrade (generated randomly)
 	public static final int MOB_DROP_KNOWN      = 8; //potion/scroll dropped by an enemy that always drops that type
+	public static final int RARE_LAB            = 9; //potion from a secret laboratory, which favors rare types
+	public static final int RARE_LIBRARY        = 10; //scroll from a secret library, which favors rare types
+
+	//sources for 'possible type' notes, stored in Item.modNote as "source|class" entries
+	public static final String NOTE_ROOM    = "room";
+	public static final String NOTE_LIBRARY = "library";
+	public static final String NOTE_SHOP    = "shop";
 
 	// ***** run state for potions/scrolls *****
 
-	//types proven to not be strength/upgrade, and types revealed by enemy drops. Saved with the run
-	private static final HashSet<Class<?>> notStrUpgTypes = new HashSet<>();
+	//types revealed by enemy drops. Saved with the run
 	private static final HashSet<Class<?>> dropRevealedTypes = new HashSet<>();
 
 	public static void reset(){
-		notStrUpgTypes.clear();
 		dropRevealedTypes.clear();
 	}
 
-	private static final String NOT_STR_TYPES   = "mod_not_str_types";
 	private static final String DROP_TYPES      = "mod_drop_types";
 
 	public static void storeInBundle( Bundle bundle ){
-		bundle.put( NOT_STR_TYPES, notStrUpgTypes.toArray(new Class[0]) );
 		bundle.put( DROP_TYPES, dropRevealedTypes.toArray(new Class[0]) );
 	}
 
 	public static void restoreFromBundle( Bundle bundle ){
 		reset();
-		if (bundle.contains(NOT_STR_TYPES)){
-			for (Class<?> c : bundle.getClassArray(NOT_STR_TYPES)) if (c != null) notStrUpgTypes.add(c);
-		}
 		if (bundle.contains(DROP_TYPES)){
 			for (Class<?> c : bundle.getClassArray(DROP_TYPES)) if (c != null) dropRevealedTypes.add(c);
 		}
@@ -93,18 +97,6 @@ public class ModIntuition {
 
 	private static boolean isConsumable( Item item ){
 		return item instanceof Potion || item instanceof Scroll;
-	}
-
-	private static boolean isStrOrUpg( Item item ){
-		return item instanceof PotionOfStrength || item instanceof ScrollOfUpgrade;
-	}
-
-	//called for every item made from a generator category. Those potions/scrolls are never strength/upgrade
-	public static Item onGenerated( Item item ){
-		if (isConsumable(item) && !isStrOrUpg(item) && item.modOrigin == NONE){
-			item.modOrigin = NOT_STR_UPG;
-		}
-		return item;
 	}
 
 	//called when an enemy drops its fixed loot type
@@ -115,16 +107,16 @@ public class ModIntuition {
 		return item;
 	}
 
-	//certifications describe the item's type, so the hero learns them for the whole type when picking it up
+	//an enemy drop reveals the type, so the hero learns it for the whole type when picking it up
 	public static void onCollect( Item item ){
-		if (!isConsumable(item)) return;
-		if (item.modOrigin == NOT_STR_UPG) notStrUpgTypes.add(item.getClass());
-		if (item.modOrigin == MOB_DROP_KNOWN) dropRevealedTypes.add(item.getClass());
+		if (isConsumable(item) && item.modOrigin == MOB_DROP_KNOWN){
+			dropRevealedTypes.add(item.getClass());
+		}
 	}
 
 	public static void onMerge( Item into, Item other ){
 		if (!isConsumable(into)) return;
-		if (other.modOrigin == MOB_DROP_KNOWN || (other.modOrigin == NOT_STR_UPG && into.modOrigin == NONE)){
+		if (other.modOrigin == MOB_DROP_KNOWN || (into.modOrigin == NONE && other.modOrigin != NONE)){
 			into.modOrigin = other.modOrigin;
 		}
 		if (other.modNote != null && !other.modNote.isEmpty()){
@@ -133,6 +125,30 @@ public class ModIntuition {
 			notes.addAll(Arrays.asList(other.modNote.split(",")));
 			into.modNote = String.join(",", notes);
 		}
+	}
+
+	//adds a 'this could be a ...' note to an unidentified potion/scroll
+	public static Item addNote( Item item, String source, Class<?> possibleType ){
+		if (!isConsumable(item) || item.isIdentified()) return item;
+		if (Potion.class.isAssignableFrom(possibleType) != (item instanceof Potion)) return item;
+		String entry = source + "|" + possibleType.getName();
+		if (item.modNote == null || item.modNote.isEmpty()){
+			item.modNote = entry;
+		} else if (!Arrays.asList(item.modNote.split(",")).contains(entry)){
+			item.modNote += "," + entry;
+		}
+		return item;
+	}
+
+	//shops always stock healing potions, and remove curse and magic mapping scrolls
+	public static Item tagShopItem( Item item ){
+		if (item instanceof Potion && !(item instanceof ExoticPotion)){
+			addNote(item, NOTE_SHOP, PotionOfHealing.class);
+		} else if (item instanceof Scroll && !(item instanceof ExoticScroll)){
+			addNote(item, NOTE_SHOP, ScrollOfRemoveCurse.class);
+			addNote(item, NOTE_SHOP, ScrollOfMagicMapping.class);
+		}
+		return item;
 	}
 
 	//special rooms add the potion needed to solve them to the floor's items
@@ -145,13 +161,12 @@ public class ModIntuition {
 	//potions found on a floor with room potions could be one of them
 	public static void tagRoomPotions( Level level ){
 		if (level.modRoomPotions.isEmpty()) return;
-		ArrayList<String> names = new ArrayList<>();
-		for (Class<?> c : level.modRoomPotions) names.add(c.getName());
-		String note = String.join(",", names);
 		for (Heap heap : level.heaps.valueList()){
 			for (Item i : heap.items){
 				if (i instanceof Potion && !(i instanceof ExoticPotion)){
-					i.modNote = note;
+					for (Class<?> c : level.modRoomPotions){
+						addNote(i, NOTE_ROOM, c);
+					}
 				}
 			}
 		}
@@ -276,27 +291,33 @@ public class ModIntuition {
 			return sb.toString();
 		}
 
-		if (item.modOrigin == NOT_STR_UPG || notStrUpgTypes.contains(item.getClass())){
-			sb.append("\n\n").append(get(potion ? "not_strength" : "not_upgrade"));
-		}
-
 		HashSet<Class<?>> known = new HashSet<>(potion ? Potion.getKnown() : Scroll.getKnown());
 
-		//possible special room potions
-		if (potion && item.modNote != null && !item.modNote.isEmpty()){
-			ArrayList<String> roomTypes = new ArrayList<>();
-			for (String n : item.modNote.split(",")){
-				try {
-					Class<?> c = Class.forName(n);
-					if (!known.contains(c) && !dropRevealedTypes.contains(c)){
-						roomTypes.add(typeName(c));
+		//rare certification
+		boolean rare = item.modOrigin == RARE_LAB || item.modOrigin == RARE_LIBRARY;
+		if (rare){
+			sb.append("\n\n").append(get(item.modOrigin == RARE_LAB ? "rare_lab" : "rare_library"));
+		}
+
+		//possible types from notes, grouped by source
+		if (item.modNote != null && !item.modNote.isEmpty()){
+			for (String src : new String[]{NOTE_ROOM, NOTE_LIBRARY, NOTE_SHOP}){
+				ArrayList<String> names = new ArrayList<>();
+				for (String entry : item.modNote.split(",")){
+					String[] parts = entry.split("\\|");
+					if (parts.length != 2 || !parts[0].equals(src)) continue;
+					try {
+						Class<?> c = Class.forName(parts[1]);
+						if (!known.contains(c) && !dropRevealedTypes.contains(c)){
+							names.add(typeName(c));
+						}
+					} catch (ClassNotFoundException e){
+						//ignore
 					}
-				} catch (ClassNotFoundException e){
-					//ignore
 				}
-			}
-			if (!roomTypes.isEmpty()){
-				sb.append("\n\n").append(get("room_potion", String.join(", ", roomTypes)));
+				if (!names.isEmpty()){
+					sb.append("\n\n").append(get("note_" + src, String.join(", ", names)));
+				}
 			}
 		}
 
@@ -309,7 +330,16 @@ public class ModIntuition {
 				Class<?> c = cat.classes[i];
 				if (c == PotionOfStrength.class || c == ScrollOfUpgrade.class) continue;
 				if (known.contains(c) || dropRevealedTypes.contains(c)) continue;
-				float w = cat.defaultProbs[i] + (cat.defaultProbs2 != null ? cat.defaultProbs2[i] : 0);
+				float w;
+				if (item.modOrigin == RARE_LAB){
+					Float lw = SecretLaboratoryRoom.potionChances.get(c);
+					w = lw == null ? 0 : lw;
+				} else if (item.modOrigin == RARE_LIBRARY){
+					Float lw = SecretLibraryRoom.scrollChances.get(c);
+					w = lw == null ? 0 : lw;
+				} else {
+					w = cat.defaultProbs[i] + (cat.defaultProbs2 != null ? cat.defaultProbs2[i] : 0);
+				}
 				if (w <= 0) continue;
 				types.add(c);
 				weights.add(w);
@@ -321,7 +351,7 @@ public class ModIntuition {
 				ArrayList<Integer> order = new ArrayList<>();
 				for (int i = 0; i < types.size(); i++) order.add(i);
 				final ArrayList<Float> fw = weights;
-				order.sort((a, b) -> Float.compare(fw.get(b), fw.get(a)));
+				order.sort((x, y) -> Float.compare(fw.get(y), fw.get(x)));
 				for (int i : order){
 					sb.append("\n- ").append(typeName(types.get(i))).append(": ").append(pct(weights.get(i)/total));
 				}

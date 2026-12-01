@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special;
 
+import com.shatteredpixel.shatteredpixeldungeon.ModIntuition;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
@@ -58,6 +59,8 @@ public class LibraryRoom extends SpecialRoom {
 			else
 				item = prize( level );
 			level.drop( item, pos );
+			//improved intuition challenge: library scrolls may be remove curse
+			ModIntuition.addNote( item, ModIntuition.NOTE_LIBRARY, ScrollOfRemoveCurse.class );
 		}
 		
 		entrance.set( Door.Type.LOCKED );

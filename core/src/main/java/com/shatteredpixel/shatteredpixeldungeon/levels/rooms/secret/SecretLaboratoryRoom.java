@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels.rooms.secret;
 
+import com.shatteredpixel.shatteredpixeldungeon.ModIntuition;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Alchemy;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.items.EnergyCrystal;
@@ -49,7 +50,7 @@ import java.util.HashMap;
 
 public class SecretLaboratoryRoom extends SecretRoom {
 	
-	private static HashMap<Class<? extends Potion>, Float> potionChances = new HashMap<>();
+	public static HashMap<Class<? extends Potion>, Float> potionChances = new HashMap<>();
 	static{
 		potionChances.put(PotionOfHealing.class,        1f);
 		potionChances.put(PotionOfMindVision.class,     2f);
@@ -103,7 +104,7 @@ public class SecretLaboratoryRoom extends SecretRoom {
 				}
 			}
 
-			level.drop( Reflection.newInstance(potionCls), pos );
+			level.drop( ModIntuition.setOrigin(Reflection.newInstance(potionCls), ModIntuition.RARE_LAB), pos );
 		}
 		
 	}

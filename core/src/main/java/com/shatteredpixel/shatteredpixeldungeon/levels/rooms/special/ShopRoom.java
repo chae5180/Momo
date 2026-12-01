@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special;
 
+import com.shatteredpixel.shatteredpixeldungeon.ModIntuition;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Belongings;
@@ -195,7 +196,7 @@ public class ShopRoom extends SpecialRoom {
 				Level.set(cell, Terrain.GRASS, level);
 				GameScene.updateMap(cell);
 			}
-			level.drop( item, cell ).type = Heap.Type.FOR_SALE;
+			level.drop( ModIntuition.tagShopItem(item), cell ).type = Heap.Type.FOR_SALE;
 			itemsToSpawn.remove(item);
 		}
 
@@ -205,7 +206,7 @@ public class ShopRoom extends SpecialRoom {
 				int cell = level.pointToCell(p);
 				if ((level.map[cell] == Terrain.EMPTY_SP || level.map[cell] == Terrain.EMPTY)
 						&& level.heaps.get(cell) == null && level.findMob(cell) == null){
-					level.drop( itemsToSpawn.remove(0), level.pointToCell(p) ).type = Heap.Type.FOR_SALE;
+					level.drop( ModIntuition.tagShopItem(itemsToSpawn.remove(0)), level.pointToCell(p) ).type = Heap.Type.FOR_SALE;
 				}
 				if (itemsToSpawn.isEmpty()){
 					break;

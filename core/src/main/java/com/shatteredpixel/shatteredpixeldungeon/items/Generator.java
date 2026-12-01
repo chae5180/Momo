@@ -21,7 +21,6 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items;
 
-import com.shatteredpixel.shatteredpixeldungeon.ModIntuition;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.ClericArmor;
@@ -738,7 +737,7 @@ public class Generator {
 					}
 				}
 
-				return ModIntuition.onGenerated(((Item) Reflection.newInstance(itemCls)).random());
+				return ((Item) Reflection.newInstance(itemCls)).random();
 		}
 	}
 
@@ -752,7 +751,7 @@ public class Generator {
 		} else if (cat.defaultProbs == null || cat == Category.ARTIFACT) {
 			return random(cat);
 		} else if (cat.defaultProbsTotal != null){
-			return ModIntuition.onGenerated(((Item) Reflection.newInstance(cat.classes[Random.chances(cat.defaultProbsTotal)])).random());
+			return ((Item) Reflection.newInstance(cat.classes[Random.chances(cat.defaultProbsTotal)])).random();
 		} else {
 			Class<?> itemCls = cat.classes[Random.chances(cat.defaultProbs)];
 
@@ -766,7 +765,7 @@ public class Generator {
 				}
 			}
 
-			return ModIntuition.onGenerated(((Item) Reflection.newInstance(itemCls)).random());
+			return ((Item) Reflection.newInstance(itemCls)).random();
 		}
 	}
 	
