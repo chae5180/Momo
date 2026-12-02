@@ -42,9 +42,7 @@ public class Challenges {
 	public static final int IMPROVED_CHARGE		= 1024;
 	public static final int IMPROVED_COMBAT		= 2048;
 	public static final int IMPROVED_EXPLORE	= 4096;
-	public static final int HUGE_DUNGEON		= 8192;
-	public static final int RABBLE				= 16384;
-	public static final int ELITE_FORCES		= 32768;
+	//8192, 16384 and 32768 were used by removed challenges (huge dungeon, rabble, elite forces)
 	public static final int IMPROVED_RARITY		= 65536;
 	public static final int IMPROVED_MAGIC		= 131072;
 	public static final int IMPROVED_CHASM		= 262144;
@@ -58,8 +56,8 @@ public class Challenges {
 	//all challenges which affect score
 	public static final int SCORING_MASK		= 511;
 	//all challenges which do not affect score
-	public static final int MOD_MASK			= IMPROVED_FOOD | IMPROVED_CHARGE | IMPROVED_COMBAT | IMPROVED_EXPLORE | HUGE_DUNGEON
-														| RABBLE | ELITE_FORCES | IMPROVED_RARITY | IMPROVED_MAGIC | IMPROVED_CHASM | IMPROVED_RAGE | IMPROVED_INTUITION;
+	public static final int MOD_MASK			= IMPROVED_FOOD | IMPROVED_CHARGE | IMPROVED_COMBAT | IMPROVED_EXPLORE
+														| IMPROVED_RARITY | IMPROVED_MAGIC | IMPROVED_CHASM | IMPROVED_RAGE | IMPROVED_INTUITION;
 
 	public static final String[] NAME_IDS = {
 			"champion_enemies",
@@ -75,9 +73,6 @@ public class Challenges {
 			"improved_charge",
 			"improved_combat",
 			"improved_explore",
-			"huge_dungeon",
-			"rabble",
-			"elite_forces",
 			"improved_rarity",
 			"improved_magic",
 			"improved_chasm",
@@ -87,8 +82,8 @@ public class Challenges {
 
 	public static final int[] MASKS = {
 			CHAMPION_ENEMIES, STRONGER_BOSSES, NO_FOOD, NO_ARMOR, NO_HEALING, NO_HERBALISM, SWARM_INTELLIGENCE, DARKNESS, NO_SCROLLS,
-			IMPROVED_FOOD, IMPROVED_CHARGE, IMPROVED_COMBAT, IMPROVED_EXPLORE, HUGE_DUNGEON,
-			RABBLE, ELITE_FORCES, IMPROVED_RARITY, IMPROVED_MAGIC, IMPROVED_CHASM, IMPROVED_RAGE, IMPROVED_INTUITION
+			IMPROVED_FOOD, IMPROVED_CHARGE, IMPROVED_COMBAT, IMPROVED_EXPLORE,
+			IMPROVED_RARITY, IMPROVED_MAGIC, IMPROVED_CHASM, IMPROVED_RAGE, IMPROVED_INTUITION
 	};
 
 	public static boolean isScoring( int mask ){

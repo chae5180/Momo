@@ -239,18 +239,6 @@ public class WndChallenges extends Window {
 			onClick();
 		}
 
-		@Override
-		protected void onClick() {
-			super.onClick();
-			//rabble and elite forces can't both be active
-			if (checked() && (mask == Challenges.RABBLE || mask == Challenges.ELITE_FORCES)){
-				int other = mask == Challenges.RABBLE ? Challenges.ELITE_FORCES : Challenges.RABBLE;
-				for (ChallengeBox box : boxes){
-					if (box.mask == other) box.checked(false);
-				}
-			}
-		}
-
 	}
 
 	private class CursedListButton extends RedButton {

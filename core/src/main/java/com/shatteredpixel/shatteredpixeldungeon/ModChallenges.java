@@ -35,7 +35,6 @@ import com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfFe
 import java.util.HashSet;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobSpawner;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.NPC;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
@@ -132,53 +131,6 @@ public class ModChallenges {
 	public static String foodInfo( Food food ){
 		if (!Dungeon.isChallenged(Challenges.IMPROVED_FOOD)) return "";
 		return "\n\n" + Messages.get(ModChallenges.class, "food_satiety", satietyValue(food), (int)Hunger.STARVING);
-	}
-
-	// ***** Rabble / Elite Forces *****
-
-	//whether a character is a regular enemy, affected by the rabble and elite forces challenges
-	public static boolean isRegularEnemy( Char ch ){
-		if (!(ch instanceof Mob) || ch instanceof NPC) return false;
-		//neutral enemies (e.g. hidden mimics) count, allies don't
-		if (ch.alignment == Char.Alignment.ALLY) return false;
-		if (Char.hasProp(ch, Char.Property.BOSS) || Char.hasProp(ch, Char.Property.MINIBOSS)) return false;
-		//quest enemies: vault quest enemies, and anything in a quest branch (e.g. the blacksmith's mine)
-		if (ch.getClass().getName().contains(".mobs.quest.")) return false;
-		if (Dungeon.branch != 0) return false;
-		return true;
-	}
-
-	//multiplier to health, damage, accuracy, evasion, and armor of regular enemies
-	public static float mobStatFactor( Char ch ){
-		if (!isRegularEnemy(ch)) return 1f;
-		float factor = 1f;
-		if (Dungeon.isChallenged(Challenges.RABBLE))        factor *= 0.5f;
-		if (Dungeon.isChallenged(Challenges.ELITE_FORCES))  factor *= 2f;
-		return factor;
-	}
-
-	//multiplier to the number of regular enemies on a floor
-	public static float mobCountFactor(){
-		float factor = 1f;
-		if (Dungeon.isChallenged(Challenges.RABBLE))        factor *= 3f;
-		if (Dungeon.isChallenged(Challenges.ELITE_FORCES))  factor *= 0.5f;
-		return factor;
-	}
-
-	public static int scaleMobCount( int count ){
-		float factor = mobCountFactor();
-		if (factor == 1f || count <= 0) return count;
-		return Math.max(1, Math.round(count * factor));
-	}
-
-	//multiplier to enemy spawning frequency (the spawn interval is divided by this)
-	public static float spawnRateFactor(){
-		float factor = 1f;
-		//rabble: spawn interval -50%
-		if (Dungeon.isChallenged(Challenges.RABBLE))        factor *= 2f;
-		//elite forces: spawn interval +50%
-		if (Dungeon.isChallenged(Challenges.ELITE_FORCES))  factor /= 1.5f;
-		return factor;
 	}
 
 	// ***** Improved Rarity *****

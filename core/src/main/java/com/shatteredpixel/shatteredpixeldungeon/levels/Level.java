@@ -25,7 +25,6 @@ import com.shatteredpixel.shatteredpixeldungeon.ModIntuition;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
-import com.shatteredpixel.shatteredpixeldungeon.ModChallenges;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -262,7 +261,6 @@ public abstract class Level implements Bundlable {
 			}
 			
 			if (Dungeon.depth > 1) {
-				int baseViewDistance = viewDistance;
 				//50% chance of getting a level feeling
 				//~7.15% chance for each feeling
 				switch (Random.Int( 14 )) {
@@ -301,16 +299,6 @@ public abstract class Level implements Bundlable {
 						} else {
 							feeling = Feeling.NONE;
 						}
-				}
-
-				//huge dungeon challenge: every regular floor (except 1 and 26) is a large floor
-				//this is applied after the regular roll so that levelgen RNG stays consistent
-				if (Dungeon.isChallenged(Challenges.HUGE_DUNGEON)
-						&& Dungeon.depth != 26
-						&& feeling != Feeling.LARGE){
-					viewDistance = baseViewDistance;
-					feeling = Feeling.LARGE;
-					addItemToSpawn(Generator.random(Generator.Category.FOOD));
 				}
 			}
 		}
@@ -787,8 +775,6 @@ public abstract class Level implements Bundlable {
 		} else {
 			cooldown = TIME_TO_RESPAWN;
 		}
-		//rabble / elite forces challenges change spawn frequency
-		cooldown /= ModChallenges.spawnRateFactor();
 		return cooldown / DimensionalSundial.spawnMultiplierAtCurrentTime();
 	}
 
