@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.windows;
 
+import com.shatteredpixel.shatteredpixeldungeon.ModSpirit;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.ModChallenges;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
@@ -58,6 +59,8 @@ public class WndChallenges extends Window {
 	private int pastyVariant;
 	private PastyButton pastyButton;
 	private CursedListButton cursedListButton;
+	private SettingButton spiritButton;
+	private SettingButton chattyButton;
 
 	public WndChallenges( int checked, boolean editable ) {
 		this( checked, editable, editable );
@@ -104,6 +107,12 @@ public class WndChallenges extends Window {
 				}
 				if (cursedListButton != null && cursedListButton.active && cursedListButton.inside(x, y)){
 					cursedListButton.click();
+				}
+				for (SettingButton b : new SettingButton[]{spiritButton, chattyButton}){
+					if (b != null && b.active && b.inside(x, y)){
+						b.click();
+						return;
+					}
 				}
 			}
 		};
@@ -183,6 +192,58 @@ public class WndChallenges extends Window {
 				cursedListButton.refresh();
 				pos = cursedListButton.bottom() + GAP;
 			}
+
+			//guardian spirit: companion and chattiness are display settings, so they can always be changed
+			if (mask == Challenges.GUARDIAN_SPIRIT){
+				spiritButton = new SettingButton(){
+					@Override
+					public void refresh() {
+						text(Messages.get(WndChallenges.class, "spirit_persona", ModSpirit.personaName(SPDSettings.spiritPersona())));
+						layout();
+					}
+					@Override
+					protected void onClick() {
+						super.onClick();
+						String[] options = new String[ModSpirit.PERSONAS.length];
+						for (int p = 0; p < options.length; p++){
+							options[p] = ModSpirit.personaName(p) + " - " + ModSpirit.personaDesc(p);
+						}
+						ShatteredPixelDungeon.scene().addToFront(new WndOptions(
+								Messages.get(WndChallenges.class, "spirit_title"),
+								Messages.get(WndChallenges.class, "spirit_message"),
+								options){
+							@Override
+							protected void onSelect(int index) {
+								SPDSettings.spiritPersona(index);
+								spiritButton.refresh();
+							}
+						});
+					}
+				};
+				spiritButton.setRect(8, pos, WIDTH-8, BTN_HEIGHT);
+				content.add(spiritButton);
+				spiritButton.refresh();
+				pos = spiritButton.bottom() + GAP;
+
+				chattyButton = new SettingButton(){
+					@Override
+					public void refresh() {
+						text(Messages.get(WndChallenges.class, "spirit_chatty",
+								Messages.get(WndChallenges.class, "spirit_chatty_" + SPDSettings.spiritChattiness())));
+						layout();
+					}
+					@Override
+					protected void onClick() {
+						super.onClick();
+						SPDSettings.spiritChattiness((SPDSettings.spiritChattiness() + 1) % 3);
+						refresh();
+					}
+				};
+				chattyButton.setRect(8, pos, WIDTH-8, BTN_HEIGHT);
+				content.add(chattyButton);
+				chattyButton.refresh();
+				pos = chattyButton.bottom() + GAP;
+			}
 		}
 
 		content.setSize(WIDTH, pos);
@@ -239,6 +300,19 @@ public class WndChallenges extends Window {
 			onClick();
 		}
 
+	}
+
+	private abstract static class SettingButton extends RedButton {
+
+		public SettingButton() {
+			super("", 6);
+		}
+
+		public void click(){
+			onClick();
+		}
+
+		public abstract void refresh();
 	}
 
 	private class CursedListButton extends RedButton {

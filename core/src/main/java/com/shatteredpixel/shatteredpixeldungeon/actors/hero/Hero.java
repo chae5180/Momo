@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.hero;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ModSpiritTracker;
+import com.shatteredpixel.shatteredpixeldungeon.ModSpirit;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Bones;
@@ -844,6 +846,10 @@ public class Hero extends Char {
 		//improved charge challenge tracks cooldowns and charges
 		if (ModChargeTracker.active() && buff(ModChargeTracker.class) == null){
 			Buff.affect(this, ModChargeTracker.class);
+		}
+		//guardian spirit challenge
+		if (ModSpirit.active() && buff(ModSpiritTracker.class) == null){
+			Buff.affect(this, ModSpiritTracker.class);
 		}
 
 		if (buff(Endure.EndureTracker.class) != null){
@@ -1697,6 +1703,8 @@ public class Hero extends Char {
 		if (src instanceof Hunger) postHP -= shielding();
 		int effectiveDamage = preHP - postHP;
 
+		ModSpirit.onHeroDamaged(this, preHP, postHP);
+
 		if (effectiveDamage <= 0) return;
 
 		if (buff(Challenge.DuelParticipant.class) != null){
@@ -2104,6 +2112,7 @@ public class Hero extends Char {
 			if (sprite != null) {
 				GLog.newLine();
 				GLog.p( Messages.get(this, "new_level") );
+				ModSpirit.onLevelUp();
 				sprite.showStatus( CharSprite.POSITIVE, Messages.get(Hero.class, "level_up") );
 				Sample.INSTANCE.play( Assets.Sounds.LEVELUP );
 				if (lvl < Talent.tierLevelThresholds[Talent.MAX_TALENT_TIERS+1]){
@@ -2252,6 +2261,8 @@ public class Hero extends Char {
 	}
 	
 	public static void reallyDie( Object cause ) {
+
+		ModSpirit.onDeath();
 		
 		int length = Dungeon.level.length();
 		int[] map = Dungeon.level.map;

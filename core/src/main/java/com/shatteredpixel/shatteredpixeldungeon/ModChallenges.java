@@ -73,6 +73,7 @@ public class ModChallenges {
 	public static void reset(){
 		pastyVariant = SPDSettings.pastyVariant();
 		ModIntuition.reset();
+		ModSpirit.reset();
 	}
 
 	private static final String PASTY_VARIANT   = "mod_pasty_variant";
@@ -80,6 +81,7 @@ public class ModChallenges {
 	public static void storeInBundle( Bundle bundle ){
 		bundle.put( PASTY_VARIANT, pastyVariant );
 		ModIntuition.storeInBundle( bundle );
+		ModSpirit.storeInBundle( bundle );
 	}
 
 	public static void restoreFromBundle( Bundle bundle ){
@@ -90,6 +92,7 @@ public class ModChallenges {
 			pastyVariant = 0;
 		}
 		ModIntuition.restoreFromBundle( bundle );
+		ModSpirit.restoreFromBundle( bundle );
 	}
 
 	//the 'holiday' which determines what pasties look like and do

@@ -223,6 +223,8 @@ public class SPDSettings extends GameSettings {
 	public static final String KEY_CHALLENGES	= "challenges";
 	public static final String KEY_PASTY_VARIANT= "pasty_variant";
 	public static final String KEY_CURSED_WAND_LIST = "cursed_wand_list";
+	public static final String KEY_SPIRIT_PERSONA = "spirit_persona";
+	public static final String KEY_SPIRIT_CHATTY = "spirit_chattiness";
 	public static final String KEY_CUSTOM_SEED	= "custom_seed";
 	public static final String KEY_LAST_DAILY	= "last_daily";
 	public static final String KEY_INTRO		= "intro";
@@ -253,6 +255,23 @@ public class SPDSettings extends GameSettings {
 	
 	public static int challenges() {
 		return getInt( KEY_CHALLENGES, 0, 0, Challenges.MAX_VALUE );
+	}
+
+	//guardian spirit challenge: which companion talks, and how often
+	public static void spiritPersona( int value ) {
+		put( KEY_SPIRIT_PERSONA, value );
+	}
+
+	public static int spiritPersona() {
+		return getInt( KEY_SPIRIT_PERSONA, 0, 0, 3 );
+	}
+
+	public static void spiritChattiness( int value ) {
+		put( KEY_SPIRIT_CHATTY, value );
+	}
+
+	public static int spiritChattiness() {
+		return getInt( KEY_SPIRIT_CHATTY, 1, 0, 2 );
 	}
 
 	//whether the improved magic challenge lists cursed wand effects
