@@ -49,8 +49,9 @@ public class Challenges {
 	public static final int IMPROVED_RAGE		= 524288;
 	public static final int IMPROVED_INTUITION	= 1048576;
 	public static final int GUARDIAN_SPIRIT		= 2097152;
+	public static final int EFFICIENT_REGEN		= 4194304;
 
-	public static final int MAX_VALUE           = 4194303;
+	public static final int MAX_VALUE           = 8388607;
 	//number of challenges which affect score (used for randomizing and score multipliers)
 	public static final int MAX_CHALS           = 9;
 
@@ -58,7 +59,7 @@ public class Challenges {
 	public static final int SCORING_MASK		= 511;
 	//all challenges which do not affect score
 	public static final int MOD_MASK			= IMPROVED_FOOD | IMPROVED_CHARGE | IMPROVED_COMBAT | IMPROVED_EXPLORE
-														| IMPROVED_RARITY | IMPROVED_MAGIC | IMPROVED_CHASM | IMPROVED_RAGE | IMPROVED_INTUITION | GUARDIAN_SPIRIT;
+														| IMPROVED_RARITY | IMPROVED_MAGIC | IMPROVED_CHASM | IMPROVED_RAGE | IMPROVED_INTUITION | GUARDIAN_SPIRIT | EFFICIENT_REGEN;
 
 	public static final String[] NAME_IDS = {
 			"champion_enemies",
@@ -79,13 +80,14 @@ public class Challenges {
 			"improved_chasm",
 			"improved_rage",
 			"improved_intuition",
-			"guardian_spirit"
+			"guardian_spirit",
+			"efficient_regen"
 	};
 
 	public static final int[] MASKS = {
 			CHAMPION_ENEMIES, STRONGER_BOSSES, NO_FOOD, NO_ARMOR, NO_HEALING, NO_HERBALISM, SWARM_INTELLIGENCE, DARKNESS, NO_SCROLLS,
 			IMPROVED_FOOD, IMPROVED_CHARGE, IMPROVED_COMBAT, IMPROVED_EXPLORE,
-			IMPROVED_RARITY, IMPROVED_MAGIC, IMPROVED_CHASM, IMPROVED_RAGE, IMPROVED_INTUITION, GUARDIAN_SPIRIT
+			IMPROVED_RARITY, IMPROVED_MAGIC, IMPROVED_CHASM, IMPROVED_RAGE, IMPROVED_INTUITION, GUARDIAN_SPIRIT, EFFICIENT_REGEN
 	};
 
 	public static boolean isScoring( int mask ){

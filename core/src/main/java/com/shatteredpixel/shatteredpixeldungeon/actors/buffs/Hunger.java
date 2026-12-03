@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
+import com.shatteredpixel.shatteredpixeldungeon.ModRegen;
 import com.shatteredpixel.shatteredpixeldungeon.ModSpirit;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -98,6 +99,7 @@ public class Hunger extends Buff implements Hero.Doom {
 
 					GLog.n( Messages.get(this, "onstarving") );
 					ModSpirit.onStarving();
+					ModRegen.onStarving();
 					hero.damage( 1, this );
 
 					hero.interrupt();
@@ -163,6 +165,7 @@ public class Hunger extends Buff implements Hero.Doom {
 			GLog.w( Messages.get(this, "onhungry") );
 		} else if (oldLevel < STARVING && level >= STARVING){
 			GLog.n( Messages.get(this, "onstarving") );
+			ModRegen.onStarving();
 			target.damage( 1, this );
 		}
 
@@ -207,6 +210,9 @@ public class Hunger extends Buff implements Hero.Doom {
 		}
 
 		result += Messages.get(this, "desc");
+
+		//efficient regeneration challenge: current tally
+		result += ModRegen.info();
 
 		return result;
 	}

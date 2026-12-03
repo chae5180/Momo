@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
+import com.shatteredpixel.shatteredpixeldungeon.ModRegen;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.SpiritForm;
@@ -40,6 +41,8 @@ public class Regeneration extends Buff {
 	}
 
 	private float partialRegen = 0f;
+	//efficient regeneration challenge: regeneration that would have happened at full health
+	private float wastedRegen = 0f;
 
 	private static final float REGENERATION_DELAY = 10; //1HP every 10 turns
 	
@@ -54,33 +57,7 @@ public class Regeneration extends Buff {
 			}
 
 			if (regenOn() && target.HP < regencap() && !((Hero)target).isStarving()) {
-				boolean chaliceCursed = false;
-				int chaliceLevel = -1;
-				if (target.buff(MagicImmune.class) == null) {
-					if (Dungeon.hero.buff(ChaliceOfBlood.chaliceRegen.class) != null) {
-						chaliceCursed = Dungeon.hero.buff(ChaliceOfBlood.chaliceRegen.class).isCursed();
-						chaliceLevel = Dungeon.hero.buff(ChaliceOfBlood.chaliceRegen.class).itemLevel();
-					} else if (Dungeon.hero.buff(SpiritForm.SpiritFormBuff.class) != null
-							&& Dungeon.hero.buff(SpiritForm.SpiritFormBuff.class).artifact() instanceof ChaliceOfBlood) {
-						chaliceLevel = SpiritForm.artifactLevel();
-					}
-				}
-
-				float delay = REGENERATION_DELAY;
-				if (chaliceLevel != -1 && target.buff(MagicImmune.class) == null) {
-					if (chaliceCursed) {
-						delay *= 1.5f;
-					} else {
-						//15% boost at +0, scaling to a 500% boost at +10
-						delay -= 1.33f + chaliceLevel*0.667f;
-						delay /= RingOfEnergy.artifactChargeMultiplier(target);
-					}
-				}
-
-				//salt cube is turned off while regen is disabled.
-				if (target.buff(LockedFloor.class) == null) {
-					delay /= SaltCube.healthRegenMultiplier();
-				}
+				float delay = currentDelay();
 
 				partialRegen += 1f / delay;
 
@@ -93,6 +70,13 @@ public class Regeneration extends Buff {
 					}
 				}
 
+			} else if (regenOn() && !((Hero)target).isStarving() && ModRegen.active()) {
+				//efficient regeneration challenge: regeneration at full health is wasted
+				wastedRegen += 1f / currentDelay();
+				if (wastedRegen >= 1) {
+					ModRegen.onWastedRegen((int)wastedRegen);
+					wastedRegen -= (int)wastedRegen;
+				}
 			}
 
 			spend( TICK );
@@ -106,6 +90,39 @@ public class Regeneration extends Buff {
 		return true;
 	}
 	
+
+	//the turns per HP of natural regeneration, currently
+	private float currentDelay(){
+		boolean chaliceCursed = false;
+		int chaliceLevel = -1;
+		if (target.buff(MagicImmune.class) == null) {
+			if (Dungeon.hero.buff(ChaliceOfBlood.chaliceRegen.class) != null) {
+				chaliceCursed = Dungeon.hero.buff(ChaliceOfBlood.chaliceRegen.class).isCursed();
+				chaliceLevel = Dungeon.hero.buff(ChaliceOfBlood.chaliceRegen.class).itemLevel();
+			} else if (Dungeon.hero.buff(SpiritForm.SpiritFormBuff.class) != null
+					&& Dungeon.hero.buff(SpiritForm.SpiritFormBuff.class).artifact() instanceof ChaliceOfBlood) {
+				chaliceLevel = SpiritForm.artifactLevel();
+			}
+		}
+
+		float delay = REGENERATION_DELAY;
+		if (chaliceLevel != -1 && target.buff(MagicImmune.class) == null) {
+			if (chaliceCursed) {
+				delay *= 1.5f;
+			} else {
+				//15% boost at +0, scaling to a 500% boost at +10
+				delay -= 1.33f + chaliceLevel*0.667f;
+				delay /= RingOfEnergy.artifactChargeMultiplier(target);
+			}
+		}
+
+		//salt cube is turned off while regen is disabled.
+		if (target.buff(LockedFloor.class) == null) {
+			delay /= SaltCube.healthRegenMultiplier();
+		}
+		return delay;
+	}
+
 	public int regencap(){
 		return target.HT;
 	}
@@ -124,11 +141,13 @@ public class Regeneration extends Buff {
 	public void storeInBundle(Bundle bundle) {
 		super.storeInBundle(bundle);
 		bundle.put(PARTIAL_REGEN, partialRegen);
+		bundle.put("mod_wasted_regen", wastedRegen);
 	}
 
 	@Override
 	public void restoreFromBundle(Bundle bundle) {
 		super.restoreFromBundle(bundle);
 		partialRegen = bundle.getFloat(PARTIAL_REGEN);
+		wastedRegen = bundle.getFloat("mod_wasted_regen");
 	}
 }
